@@ -4289,10 +4289,15 @@ void main(){
   uniform float glass, hasGarden, yaw, marble;
   varying vec3 localPos, worldPos, norm;
   vec3 sky(vec3 dir) {
-    vec2 uv=vec2(fract(.5+(atan(dir.x,-dir.z)+yaw)*.15915494),
+    // A nearly vertical ray has no well-defined longitude. Blend out the
+    // panorama at this pole instead of projecting a pinwheel on the tiles.
+    float radial=length(dir.xz);
+    float longitude=radial<.0001 ? 0. : atan(dir.x,-dir.z);
+    vec2 uv=vec2(fract(.5+(longitude+yaw)*.15915494),
                  .685+asin(clamp(dir.y,-1.,1.))*.20);
     vec3 color=texture2D(garden,uv).rgb;
-    return mix(vec3(.93,.79,.77),color,hasGarden);
+    vec3 soft=mix(vec3(.82,.83,.77),vec3(.94,.76,.66),marble);
+    return mix(soft,color,hasGarden*smoothstep(.14,.52,radial));
   }
   float line(float d,float size) {
     return 1.-smoothstep(0.,size,abs(d));
