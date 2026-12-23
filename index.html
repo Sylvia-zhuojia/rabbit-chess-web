@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#301e32" />
+    <meta name="referrer" content="no-referrer" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; base-uri 'none'; form-action 'none'; img-src 'self' data: blob:; worker-src 'self' blob:; connect-src 'self'; object-src 'none'"
+    />
+    <title>兔不乖棋局 · 3D 国际象棋</title>
+    <meta
+      name="description"
+      content="下棋靠脑子，悔棋靠交情。挑一套喜欢的棋盘，和朋友同屏对弈，或独自挑战电脑。"
+    />
+    <meta property="og:title" content="兔不乖棋局 · 今晚缺个对手。指定是你。" />
+    <meta
+      property="og:image"
+      content="https://sylvia-zhuojia.github.io/rabbit-chess-web/assets/cover.jpg"
+    />
+    <link rel="icon" type="image/png" href="./assets/rabbit.png" />
+    <link rel="stylesheet" href="./game.css" />
+    <script defer src="./game.js"></script>
+  </head>
+  <body>
+    <div id="stage" aria-label="3D 国际象棋棋盘"></div>
+    <div class="shade"></div>
+    <header>
+      <div class="brand">
+        <img width="48" height="48" src="./assets/rabbit.png" alt="" />
+        <div>
+          <h1>兔不乖棋局</h1>
+          <small>RABBIT CHESS</small>
+        </div>
+      </div>
+      <nav aria-label="切换主题">
+        <button id="prev" aria-label="上一套主题"> <svg aria-hidden="true" class="lucide lucide-chevron-left" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="m15 18-6-6 6-6" /> </svg> </button>
+        <button id="themes" aria-label="选择主题">
+          <span
+            ><small id="index">01 ／ 14</small
+            ><strong id="title">海上拱廊</strong></span
+          > <svg aria-hidden="true" class="lucide lucide-chevron-down" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="m6 9 6 6 6-6" /> </svg> 
+        </button>
+        <button id="next" aria-label="下一套主题"> <svg aria-hidden="true" class="lucide lucide-chevron-right" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="m9 18 6-6-6-6" /> </svg> </button>
+      </nav>
+      <div class="main-actions">
+        <button id="sound" aria-label="关闭音效" title="音效">
+           <svg aria-hidden="true" class="lucide lucide-volume-2" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z" /> <path d="M16 9a5 5 0 0 1 0 6" /> <path d="M19.364 18.364a9 9 0 0 0 0-12.728" /> </svg>  <svg aria-hidden="true" class="lucide lucide-volume-x" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M11 4.702a.7.7 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.7.7 0 0 0 11 19.298z" /> <path d="m16.5 14.5 5-5" /> <path d="m16.5 9.5 5 5" /> </svg> </button
+        ><button class="cta" id="new"> <svg aria-hidden="true" class="lucide lucide-plus" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M5 12h14" /> <path d="M12 5v14" /> </svg> 新对局</button>
+      </div>
+    </header>
+    <footer>
+      <div class="status">
+        <span id="turn" role="status">棋盘准备中…</span
+        ><span id="tip">点选棋子，拖动旋转视角</span>
+      </div>
+      <div class="dock">
+        <div class="seat" id="white">
+           <svg aria-hidden="true" class="lucide lucide-chess-king" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M4 20a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v1a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z" /> <path d="m6.7 18-1-1C4.35 15.682 3 14.09 3 12a5 5 0 0 1 4.95-5c1.584 0 2.7.455 4.05 1.818C13.35 7.455 14.466 7 16.05 7A5 5 0 0 1 21 12c0 2.082-1.359 3.673-2.7 5l-1 1" /> <path d="M10 4h4" /> <path d="M12 2v6.818" /> </svg> 
+          <div><small id="whoW">我</small><b>白方</b></div>
+          <time id="timeW">00:00</time>
+        </div>
+        <div class="tools">
+          <button id="undo"> <svg aria-hidden="true" class="lucide lucide-undo-2" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M9 14 4 9l5-5" /> <path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11" /> </svg> 悔棋</button>
+          <button id="moves"> <svg aria-hidden="true" class="lucide lucide-scroll-text" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M15 12h-5" /> <path d="M15 8h-5" /> <path d="M19 17V5a2 2 0 0 0-2-2H4" /> <path d="M8 21h12a2 2 0 0 0 2-2v-1a1 1 0 0 0-1-1H11a1 1 0 0 0-1 1v1a2 2 0 1 1-4 0V5a2 2 0 1 0-4 0v2a1 1 0 0 0 1 1h3" /> </svg> 棋谱</button>
+          <button id="flip"> <svg aria-hidden="true" class="lucide lucide-arrow-up-down" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="m21 16-4 4-4-4" /> <path d="M17 20V4" /> <path d="m3 8 4-4 4 4" /> <path d="M7 4v16" /> </svg> 翻转</button>
+          <button id="angle"> <svg aria-hidden="true" class="lucide lucide-grid-3x3" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <rect width="18" height="18" x="3" y="3" rx="2" /> <path d="M3 9h18" /> <path d="M3 15h18" /> <path d="M9 3v18" /> <path d="M15 3v18" /> </svg> <span>俯视</span></button>
+          <button id="reset"> <svg aria-hidden="true" class="lucide lucide-scan" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M3 7V5a2 2 0 0 1 2-2h2" /> <path d="M17 3h2a2 2 0 0 1 2 2v2" /> <path d="M21 17v2a2 2 0 0 1-2 2h-2" /> <path d="M7 21H5a2 2 0 0 1-2-2v-2" /> </svg> 复位</button>
+          <button id="resign"> <svg aria-hidden="true" class="lucide lucide-flag" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M4 22V4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 7.333 2q2 0 3.067-.8A1 1 0 0 1 20 4v10a1 1 0 0 1-.4.8A6 6 0 0 1 16 16c-3 0-5-2-8-2a6 6 0 0 0-4 1.528" /> </svg> 认输</button>
+        </div>
+        <div class="seat" id="black">
+           <svg aria-hidden="true" class="lucide lucide-chess-king" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M4 20a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v1a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z" /> <path d="m6.7 18-1-1C4.35 15.682 3 14.09 3 12a5 5 0 0 1 4.95-5c1.584 0 2.7.455 4.05 1.818C13.35 7.455 14.466 7 16.05 7A5 5 0 0 1 21 12c0 2.082-1.359 3.673-2.7 5l-1 1" /> <path d="M10 4h4" /> <path d="M12 2v6.818" /> </svg> 
+          <div><small id="whoB">电脑</small><b>黑方</b></div>
+          <time id="timeB">00:00</time>
+        </div>
+      </div>
+    </footer>
+    <div id="load" role="status">
+      <span>正在布置棋盘…</span><button id="retry" hidden>重新加载</button>
+    </div>
+    <noscript>请启用 JavaScript 以运行 3D 棋盘。</noscript>
+    <dialog id="gallery">
+      <div class="heading">
+        <h2>今晚选几号？</h2>
+        <button data-close aria-label="关闭"> <svg aria-hidden="true" class="lucide lucide-x" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M18 6 6 18" /> <path d="m6 6 12 12" /> </svg> </button>
+      </div>
+      <p>切换棋盘会保留当前棋局。</p>
+      <div id="cards"></div>
+    </dialog>
+    <dialog id="setup">
+      <div class="heading">
+        <h2>新对局</h2>
+        <button data-close aria-label="关闭"> <svg aria-hidden="true" class="lucide lucide-x" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M18 6 6 18" /> <path d="m6 6 12 12" /> </svg> </button>
+      </div>
+      <form id="options">
+        <fieldset>
+          <legend>对战模式</legend>
+          <label
+            ><input type="radio" name="mode" value="solo" checked /><span
+              > <svg aria-hidden="true" class="lucide lucide-bot" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M12 8V4H8" /> <rect width="16" height="12" x="4" y="8" rx="2" /> <path d="M2 14h2" /> <path d="M20 14h2" /> <path d="M15 13v2" /> <path d="M9 13v2" /> </svg> 人机对战</span
+            ></label
+          >
+          <label
+            ><input type="radio" name="mode" value="pair" /><span
+              > <svg aria-hidden="true" class="lucide lucide-users" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /> <path d="M16 3.128a4 4 0 0 1 0 7.744" /> <path d="M22 21v-2a4 4 0 0 0-3-3.87" /> <circle cx="9" cy="7" r="4" /> </svg> 同屏双人</span
+            ></label
+          >
+        </fieldset>
+        <fieldset class="solo">
+          <legend>执棋方</legend>
+          <label
+            ><input type="radio" name="side" value="w" checked /><span
+              >执白先行</span
+            ></label
+          ><label
+            ><input type="radio" name="side" value="b" /><span
+              >执黑后行</span
+            ></label
+          >
+        </fieldset>
+        <fieldset class="solo">
+          <legend>电脑难度</legend>
+          <label
+            ><input type="radio" name="level" value="0" /><span
+              >入门</span
+            ></label
+          ><label
+            ><input type="radio" name="level" value="1" checked /><span
+              >进阶</span
+            ></label
+          ><label
+            ><input type="radio" name="level" value="2" /><span
+              >挑战</span
+            ></label
+          >
+        </fieldset>
+        <fieldset>
+          <legend>每方用时</legend>
+          <label
+            ><input type="radio" name="limit" value="0" checked /><span
+              >不限时</span
+            ></label
+          ><label
+            ><input type="radio" name="limit" value="5" /><span
+              >5 分钟</span
+            ></label
+          ><label
+            ><input type="radio" name="limit" value="15" /><span
+              >15 分钟</span
+            ></label
+          >
+        </fieldset>
+        <p id="warn">开始新对局将替换当前棋局。</p>
+        <button type="submit" class="primary">开始对局</button>
+      </form>
+    </dialog>
+    <dialog id="log">
+      <div class="heading">
+        <h2>本局棋谱</h2>
+        <button data-close aria-label="关闭"> <svg aria-hidden="true" class="lucide lucide-x" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M18 6 6 18" /> <path d="m6 6 12 12" /> </svg> </button>
+      </div>
+      <p id="mode"></p>
+      <div class="row labels">
+        <span>回合</span><span>白方</span><span>黑方</span>
+      </div>
+      <div id="scores"></div>
+      <button class="primary" id="export"> <svg aria-hidden="true" class="lucide lucide-download" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M12 15V3" /> <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /> <path d="m7 10 5 5 5-5" /> </svg> 保存棋谱 · PGN</button>
+    </dialog>
+    <dialog id="confirm">
+      <div class="heading">
+        <h2 id="question">确认认输？</h2>
+        <button data-close aria-label="取消"> <svg aria-hidden="true" class="lucide lucide-x" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M18 6 6 18" /> <path d="m6 6 12 12" /> </svg> </button>
+      </div>
+      <p>认输将结束本局，棋谱仍可查看。</p>
+      <div class="choices">
+        <button data-close>继续下棋</button
+        ><button class="primary" id="yes">确认认输</button>
+      </div>
+    </dialog>
+    <dialog id="over">
+      <div class="heading">
+        <h2 id="result">对局结束</h2>
+        <button data-close aria-label="查看棋盘"> <svg aria-hidden="true" class="lucide lucide-x" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M18 6 6 18" /> <path d="m6 6 12 12" /> </svg> </button>
+      </div>
+      <p id="reason"></p>
+      <div class="choices">
+        <button data-close>查看棋盘</button
+        ><button class="primary" id="again">再来一局</button>
+      </div>
+    </dialog>
+    <dialog id="promotion">
+      <h2>兵升变</h2>
+      <p>选择新的棋子</p>
+      <div class="choices">
+        <button data-role="q"> <svg aria-hidden="true" class="lucide lucide-chess-queen" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="m10.68 5.499-.996 4.982a.65.65 0 01-1.131.295L5.885 7.663" /> <path d="m13.32 5.5.995 4.98a.65.65 0 001.131.296l2.668-3.113" /> <path d="M20.428 8.952 17.5 18" /> <path d="M4 20a2 2 0 012-2h12a2 2 0 012 2v1a1 1 0 01-1 1H5a1 1 0 01-1-1z" /> <path d="M6.5 18 3.571 8.952" /> <circle cx="12" cy="4" r="2" /> <circle cx="20" cy="7" r="2" /> <circle cx="4" cy="7" r="2" /> </svg> 后</button
+        ><button data-role="r"> <svg aria-hidden="true" class="lucide lucide-chess-rook" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M5 20a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v1a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1z" /> <path d="M10 2v2" /> <path d="M14 2v2" /> <path d="m17 18-1-9" /> <path d="M6 2v5a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V2" /> <path d="M6 4h12" /> <path d="m7 18 1-9" /> </svg> 车</button
+        ><button data-role="b"> <svg aria-hidden="true" class="lucide lucide-chess-bishop" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M5 20a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v1a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1z" /> <path d="M15 18c1.5-.615 3-2.461 3-4.923C18 8.769 14.5 4.462 12 2 9.5 4.462 6 8.77 6 13.077 6 15.539 7.5 17.385 9 18" /> <path d="m16 7-2.5 2.5" /> <path d="M9 2h6" /> </svg> 象</button
+        ><button data-role="n"> <svg aria-hidden="true" class="lucide lucide-chess-knight" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M5 20a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v1a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1z" /> <path d="M16.5 18c1-2 2.5-5 2.5-9a7 7 0 0 0-7-7H6.635a1 1 0 0 0-.768 1.64L7 5l-2.32 5.802a2 2 0 0 0 .95 2.526l2.87 1.456" /> <path d="m15 5 1.425-1.425" /> <path d="m17 8 1.53-1.53" /> <path d="M9.713 12.185 7 18" /> </svg> 马</button>
+      </div>
+    </dialog>
+  </body>
+</html>
